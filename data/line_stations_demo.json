@@ -1,0 +1,16 @@
+[
+  {"LineID": "R", "LineName": {"Zh_tw": "淡水信義線"}, "StationName": {"Zh_tw": "淡水"}, "Sequence": 1},
+  {"LineID": "R", "LineName": {"Zh_tw": "淡水信義線"}, "StationName": {"Zh_tw": "台北車站"}, "Sequence": 20},
+  {"LineID": "R", "LineName": {"Zh_tw": "淡水信義線"}, "StationName": {"Zh_tw": "中山"}, "Sequence": 18},
+  {"LineID": "R", "LineName": {"Zh_tw": "淡水信義線"}, "StationName": {"Zh_tw": "忠孝新生"}, "Sequence": 17},
+  {"LineID": "R", "LineName": {"Zh_tw": "淡水信義線"}, "StationName": {"Zh_tw": "大安"}, "Sequence": 14},
+  {"LineID": "G", "LineName": {"Zh_tw": "松山新店線"}, "StationName": {"Zh_tw": "公館"}, "Sequence": 12},
+  {"LineID": "G", "LineName": {"Zh_tw": "松山新店線"}, "StationName": {"Zh_tw": "古亭"}, "Sequence": 11},
+  {"LineID": "BL", "LineName": {"Zh_tw": "板南線"}, "StationName": {"Zh_tw": "市政府"}, "Sequence": 15},
+  {"LineID": "BL", "LineName": {"Zh_tw": "板南線"}, "StationName": {"Zh_tw": "忠孝復興"}, "Sequence": 12},
+  {"LineID": "BL", "LineName": {"Zh_tw": "板南線"}, "StationName": {"Zh_tw": "西門"}, "Sequence": 8},
+  {"LineID": "BR", "LineName": {"Zh_tw": "文湖線"}, "StationName": {"Zh_tw": "南京復興"}, "Sequence": 10},
+  {"LineID": "BR", "LineName": {"Zh_tw": "文湖線"}, "StationName": {"Zh_tw": "忠孝復興"}, "Sequence": 11},
+  {"LineID": "O", "LineName": {"Zh_tw": "中和新蘆線"}, "StationName": {"Zh_tw": "松江南京"}, "Sequence": 8},
+  {"LineID": "O", "LineName": {"Zh_tw": "中和新蘆線"}, "StationName": {"Zh_tw": "南京復興"}, "Sequence": 9}
+]

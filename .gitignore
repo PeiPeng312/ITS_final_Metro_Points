@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+metro_food.db
+data/stations_cache.json
+data/line_stations_cache.json
