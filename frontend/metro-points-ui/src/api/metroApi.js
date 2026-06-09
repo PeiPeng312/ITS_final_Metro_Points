@@ -42,7 +42,11 @@ export async function fetchRecommendations(payload) {
       body: JSON.stringify(payload)
     });
     if (!data.recommendations?.length) {
-      return { route: data.route || fallbackRoute, recommendations: fallbackOffers, message: data.message };
+      return {
+        route: data.route || fallbackRoute,
+        recommendations: fallbackOffers,
+        message: data.message
+      };
     }
     return data;
   } catch (error) {
@@ -51,10 +55,21 @@ export async function fetchRecommendations(payload) {
   }
 }
 
-export async function fetchMapData(startStation, endStation) {
-  const params = new URLSearchParams({ start_station: startStation, end_station: endStation });
+export async function fetchMapData(params) {
+  const query = new URLSearchParams({
+    start_station: params.start_station,
+    end_station: params.end_station,
+    user_points: String(params.user_points ?? 999),
+    departure_time: params.departure_time || '18:00'
+  });
+  if (params.stop_station) query.set('stop_station', params.stop_station);
+  if (params.budget != null) query.set('budget', String(params.budget));
+  if (params.max_walk_m != null) query.set('max_walk_m', String(params.max_walk_m));
+  if (params.extra_fare != null) query.set('extra_fare', String(params.extra_fare));
+  if (params.extra_time_min != null) query.set('extra_time_min', String(params.extra_time_min));
+
   try {
-    const data = await request(`/api/map-data?${params.toString()}`);
+    const data = await request(`/api/map-data?${query.toString()}`);
     return {
       route: data.route || fallbackRoute,
       path_stations: data.path_stations?.length ? data.path_stations : fallbackStations.slice(0, 2),

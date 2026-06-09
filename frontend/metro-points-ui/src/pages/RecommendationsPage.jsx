@@ -11,7 +11,7 @@ export default function RecommendationsPage({ state, onSelectOffer }) {
 
       <section className="notice-card">
         <b>目前最佳選擇</b>
-        <p>建議優先選擇靠近目的站、剩餘數量較少且領取時間符合的商品。</p>
+        <p>{state.recommendationMessage || '建議優先選擇靠近目的站、剩餘數量較少且領取時間符合的商品。'}</p>
       </section>
 
       <section className="card-list roomy">

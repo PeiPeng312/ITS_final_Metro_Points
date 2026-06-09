@@ -55,17 +55,23 @@ export default function App() {
     const payload = {
       start_station: state.startStation,
       end_station: state.endStation,
+      stop_station: state.stopStation || null,
       user_points: Number(state.userPoints),
-      departure_time: state.departureTime
+      departure_time: state.departureTime,
+      budget: Number(state.budget),
+      max_walk_m: Number(state.maxWalk),
+      extra_fare: Number(state.extraFare),
+      extra_time_min: Number(state.extraTime)
     };
     const [recommendationData, mapData] = await Promise.all([
       fetchRecommendations(payload),
-      fetchMapData(state.startStation, state.endStation)
+      fetchMapData(payload)
     ]);
     setState((prev) => ({
       ...prev,
       route: recommendationData.route || mapData.route || fallbackRoute,
       recommendations: recommendationData.recommendations || fallbackOffers,
+      recommendationMessage: recommendationData.message || null,
       mapData
     }));
     setSelectedOffer((recommendationData.recommendations || fallbackOffers)[0]);

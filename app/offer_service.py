@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,7 @@ OFFERS_FILE = DATA_DIR / "offers_seed.csv"
 MERCHANT_OFFERS_FILE = DATA_DIR / "merchant_offers.json"
 
 
-def load_offers() -> list[dict[str, Any]]:
+def _load_csv_offers() -> list[dict[str, Any]]:
     if not OFFERS_FILE.exists():
         return []
     df = pd.read_csv(OFFERS_FILE)
@@ -18,7 +19,22 @@ def load_offers() -> list[dict[str, Any]]:
     for r in records:
         if "required_points" in r and "metro_points" not in r:
             r["metro_points"] = r["required_points"]
+        r["source"] = "seed"
     return records
+
+
+def _load_merchant_offers() -> list[dict[str, Any]]:
+    if not MERCHANT_OFFERS_FILE.exists():
+        return []
+    records = json.loads(MERCHANT_OFFERS_FILE.read_text(encoding="utf-8"))
+    for r in records:
+        r["source"] = "merchant"
+    return records
+
+
+def load_offers() -> list[dict[str, Any]]:
+    """CSV 種子資料 + 商家上架 JSON 合併回傳。"""
+    return _load_csv_offers() + _load_merchant_offers()
 
 
 def _station_match(offer_station: str, route_keys: set[str]) -> bool:

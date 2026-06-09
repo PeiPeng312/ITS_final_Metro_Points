@@ -73,6 +73,11 @@ def get_recommendations(req: RecommendationRequest):
         end_station=req.end_station,
         user_points=req.user_points,
         user_time=req.departure_time,
+        stop_station=req.stop_station,
+        budget=req.budget,
+        max_walk_m=req.max_walk_m,
+        extra_fare=req.extra_fare,
+        extra_time_min=req.extra_time_min,
     )
 
 

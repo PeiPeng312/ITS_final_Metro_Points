@@ -22,6 +22,14 @@ export default function FilterPrefsPage({ state, setState, onSearch }) {
       <TopBar title="設定可接受範圍" subtitle="系統會用你的限制判斷優惠是否真的划算" />
 
       <section className="card filter-card">
+        <label className="time-field">
+          <span>出發時間</span>
+          <input
+            type="time"
+            value={state.departureTime}
+            onChange={(e) => setState((prev) => ({ ...prev, departureTime: e.target.value }))}
+          />
+        </label>
         <SliderField
           label="商品預算"
           min={50}

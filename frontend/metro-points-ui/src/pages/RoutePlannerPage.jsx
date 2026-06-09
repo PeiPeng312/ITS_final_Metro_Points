@@ -41,6 +41,14 @@ export default function RoutePlannerPage({ state, setState, stations, onSearch }
 
         <div className="two-col">
           <label>
+            預計出發時間
+            <input
+              type="time"
+              value={state.departureTime}
+              onChange={(e) => setState((prev) => ({ ...prev, departureTime: e.target.value }))}
+            />
+          </label>
+          <label>
             接受繞路時間
             <select
               value={state.extraTime}

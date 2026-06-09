@@ -19,8 +19,15 @@ export default function OfferCard({ offer, onSelect, compact = false }) {
         <div className="discount-row">
           <span>折 {discount} 元</span>
           <span>-{offer.metro_points} pt</span>
-          {offer.score && <span>推薦 {offer.score}</span>}
+          {offer.score != null && <span>推薦 {offer.score}</span>}
         </div>
+        {(offer.reasons?.length ?? 0) > 0 && (
+          <div className="reason-list">
+            {offer.reasons.slice(0, 3).map((reason) => (
+              <span key={reason}>{reason}</span>
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );

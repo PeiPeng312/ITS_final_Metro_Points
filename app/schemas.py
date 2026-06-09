@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -11,6 +13,12 @@ class RecommendationRequest(BaseModel):
     end_station: str
     user_points: int = Field(..., ge=0)
     departure_time: str = Field(..., description="HH:MM，例如 18:30")
+    # 選填篩選條件（前端 FilterPrefsPage 傳入）
+    stop_station: Optional[str] = Field(None, description="中途希望停靠站（可選）")
+    budget: Optional[int] = Field(None, ge=0, description="商品預算上限（元）")
+    max_walk_m: Optional[int] = Field(None, ge=0, description="步行距離上限（公尺）")
+    extra_fare: Optional[int] = Field(None, ge=0, description="可接受額外票價（元）")
+    extra_time_min: Optional[int] = Field(None, ge=0, description="可接受額外繞路分鐘")
 
 
 class MerchantOfferCreate(BaseModel):

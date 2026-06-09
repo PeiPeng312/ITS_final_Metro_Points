@@ -22,6 +22,7 @@ def calc_offer_score(
     route_keys: list[str],
     user_points: int,
     user_time: str,
+    stop_station_key: str | None = None,
 ) -> tuple[int, list[str]]:
     score = 0
     reasons: list[str] = []
@@ -35,6 +36,9 @@ def calc_offer_score(
     elif route_keys and station_key == route_keys[0]:
         score += 30
         reasons.append("位於起點站附近")
+    elif stop_station_key and station_key == stop_station_key:
+        score += 35
+        reasons.append("位於中途停靠站附近")
     elif station_key in route_keys:
         score += 25
         reasons.append("位於沿線站點")
@@ -88,6 +92,11 @@ def recommend_offers(
     user_points: int,
     user_time: str,
     top_k: int = 10,
+    stop_station: str | None = None,
+    budget: int | None = None,
+    max_walk_m: int | None = None,
+    extra_fare: int | None = None,
+    extra_time_min: int | None = None,
 ) -> dict[str, Any]:
     route = find_route(start_station, end_station)
 
@@ -101,7 +110,14 @@ def recommend_offers(
     route_keys = route.get("station_keys") or [
         normalize_station_name(s) for s in route["stations"]
     ]
+    stop_station_key = normalize_station_name(stop_station) if stop_station else None
     candidates = get_offers_by_route_keys(route_keys)
+
+    # 依篩選條件排除不符合的優惠
+    if budget is not None:
+        candidates = [o for o in candidates if int(o.get("discount_price", 0)) <= budget]
+    if max_walk_m is not None:
+        candidates = [o for o in candidates if int(o.get("distance_m", 0)) <= max_walk_m]
 
     results = []
     for offer in candidates:
@@ -110,6 +126,7 @@ def recommend_offers(
             route_keys=route_keys,
             user_points=user_points,
             user_time=user_time,
+            stop_station_key=stop_station_key,
         )
         item = dict(offer)
         item["score"] = score
@@ -120,6 +137,12 @@ def recommend_offers(
     positive = [r for r in results if r["score"] > 0]
     recommendations = (positive or results)[:top_k]
 
+    applied_filters = []
+    if budget is not None:
+        applied_filters.append(f"預算 ≤ NT${budget}")
+    if max_walk_m is not None:
+        applied_filters.append(f"步行 ≤ {max_walk_m}m")
+
     return {
         "route": {
             "line_id": route.get("line_id"),
@@ -128,5 +151,6 @@ def recommend_offers(
             "stations": route["stations"],
         },
         "recommendations": recommendations,
+        "applied_filters": applied_filters,
         "message": None,
     }
