@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+
 import AppShell from './components/AppShell';
 import RoutePlannerPage from './pages/RoutePlannerPage';
 import FilterPrefsPage from './pages/FilterPrefsPage';
@@ -12,7 +13,6 @@ import { fetchMapData, fetchRecommendations, fetchStations } from './api/metroAp
 
 const initialState = {
   startStation: '中山站',
-  stopStation: '台北車站',
   endStation: '市政府站',
   extraTime: 10,
   maxWalk: 500,
@@ -22,11 +22,12 @@ const initialState = {
   departureTime: '18:30',
   route: fallbackRoute,
   recommendations: fallbackOffers,
-  mapData: null
+  mapData: null,
 };
 
 export default function App() {
   const [screen, setScreen] = useState('plan');
+  const [previousScreen, setPreviousScreen] = useState('offers');
   const [stations, setStations] = useState(fallbackStations);
   const [state, setState] = useState(initialState);
   const [selectedOffer, setSelectedOffer] = useState(fallbackOffers[0]);
@@ -45,41 +46,44 @@ export default function App() {
         ...prev,
         startStation: prev.startStation || data[0]?.station_name,
         endStation: prev.endStation || data[1]?.station_name,
-        stopStation: prev.stopStation || data[0]?.station_name
       }));
     });
   }, []);
 
   async function runSearch(nextScreen = 'offers') {
     setLoading(true);
+
     const payload = {
       start_station: state.startStation,
       end_station: state.endStation,
-      stop_station: state.stopStation || null,
       user_points: Number(state.userPoints),
       departure_time: state.departureTime,
       budget: Number(state.budget),
       max_walk_m: Number(state.maxWalk),
       extra_fare: Number(state.extraFare),
-      extra_time_min: Number(state.extraTime)
+      extra_time_min: Number(state.extraTime),
     };
+
     const [recommendationData, mapData] = await Promise.all([
       fetchRecommendations(payload),
-      fetchMapData(payload)
+      fetchMapData(payload),
     ]);
+
     setState((prev) => ({
       ...prev,
       route: recommendationData.route || mapData.route || fallbackRoute,
       recommendations: recommendationData.recommendations || fallbackOffers,
       recommendationMessage: recommendationData.message || null,
-      mapData
+      mapData,
     }));
+
     setSelectedOffer((recommendationData.recommendations || fallbackOffers)[0]);
     setLoading(false);
     setScreen(nextScreen);
   }
 
   function openOffer(offer) {
+    setPreviousScreen(screen === 'detail' || screen === 'success' ? 'offers' : screen);
     setSelectedOffer(offer);
     setScreen('detail');
   }
@@ -94,6 +98,7 @@ export default function App() {
   return (
     <AppShell activeTab={activeTab} onNavigate={navigate}>
       {loading && <div className="loading-mask">正在計算順路優惠...</div>}
+
       {screen === 'plan' && (
         <RoutePlannerPage
           state={state}
@@ -102,18 +107,37 @@ export default function App() {
           onSearch={() => setScreen('filters')}
         />
       )}
-      {screen === 'filters' && <FilterPrefsPage state={state} setState={setState} onSearch={() => runSearch('map')} />}
-      {screen === 'map' && <RouteOffersMapPage state={state} onSelectOffer={openOffer} />}
-      {screen === 'offers' && <RecommendationsPage state={state} onSelectOffer={openOffer} />}
+
+      {screen === 'filters' && (
+        <FilterPrefsPage
+          state={state}
+          setState={setState}
+          onBack={() => setScreen('plan')}
+          onSearch={() => runSearch('map')}
+        />
+      )}
+
+      {screen === 'map' && (
+        <RouteOffersMapPage state={state} onSelectOffer={openOffer} />
+      )}
+
+      {screen === 'offers' && (
+        <RecommendationsPage state={state} onSelectOffer={openOffer} />
+      )}
+
       {screen === 'detail' && (
         <ProductDetailPage
           state={state}
           offer={selectedOffer}
           onRedeem={() => setScreen('success')}
-          onBack={() => setScreen('offers')}
+          onBack={() => setScreen(previousScreen || 'offers')}
         />
       )}
-      {screen === 'success' && <RedeemSuccessPage offer={selectedOffer} onBack={() => setScreen('offers')} />}
+
+      {screen === 'success' && (
+        <RedeemSuccessPage offer={selectedOffer} onBack={() => setScreen('offers')} />
+      )}
+
       {screen === 'merchant' && <MerchantOfferPage stations={stations} />}
     </AppShell>
   );

@@ -282,21 +282,63 @@ def find_route(start_name: str, end_name: str) -> dict | None:
 
 
 def list_stations_for_api() -> list[dict]:
-    """給 /api/stations 使用的簡化站點列表。"""
+    """給 /api/stations 使用的簡化站點列表，並附上所屬捷運線資訊。"""
     stations = load_stations()
+
+    line_order = ["BR", "R", "G", "O", "BL", "Y"]
+
+    def line_sort_key(line: dict) -> tuple[int, int]:
+        line_id = line.get("line_id")
+        order = line_order.index(line_id) if line_id in line_order else 99
+        return (order, int(line.get("sequence", 9999)))
+
+    lines_by_station: dict[str, list[dict]] = defaultdict(list)
+
+    for item in load_line_stations():
+        raw_station_name = get_zh_name(item.get("StationName", {}))
+        station_key = normalize_station_name(raw_station_name)
+
+        if not station_key:
+            continue
+
+        line_id = item.get("LineID") or item.get("LineNo") or "unknown"
+        line_name = get_zh_name(item.get("LineName", {})) or line_id
+        sequence = _sequence_value(item)
+
+        already_exists = any(
+            line["line_id"] == line_id for line in lines_by_station[station_key]
+        )
+
+        if not already_exists:
+            lines_by_station[station_key].append(
+                {
+                    "line_id": line_id,
+                    "line_name": line_name,
+                    "sequence": sequence,
+                }
+            )
+
+    for station_lines in lines_by_station.values():
+        station_lines.sort(key=line_sort_key)
+
     result = []
     seen: set[str] = set()
 
     for s in stations:
         raw_name = get_zh_name(s.get("StationName", {}))
         key = normalize_station_name(raw_name)
+
         if not key or key in seen:
             continue
+
         seen.add(key)
+
         pos = s.get("StationPosition") or {}
         loc = pos.get("StationPosition") or pos
         lat = loc.get("PositionLat") if isinstance(loc, dict) else None
         lon = loc.get("PositionLon") if isinstance(loc, dict) else None
+
+        station_lines = lines_by_station.get(key, [])
 
         result.append(
             {
@@ -305,6 +347,9 @@ def list_stations_for_api() -> list[dict]:
                 "station_key": key,
                 "lat": lat,
                 "lon": lon,
+                "lines": station_lines,
+                "line_ids": [line["line_id"] for line in station_lines],
+                "line_names": [line["line_name"] for line in station_lines],
             }
         )
 

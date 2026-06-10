@@ -1,0 +1,17 @@
+[
+  {
+    "id": 101,
+    "store_name": "動物園好吃好吃",
+    "station_name": "動物園站",
+    "item_name": "吃吃吃",
+    "category": "麵包",
+    "original_price": 120,
+    "discount_price": 60,
+    "metro_points": 50,
+    "pickup_start": "18:30",
+    "pickup_end": "21:30",
+    "remaining": 8,
+    "distance_m": 180,
+    "expire_level": 4
+  }
+]
